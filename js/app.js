@@ -51,7 +51,7 @@ import {
 } from "./requests.js";
 import { decodeSave, encodeSave } from "./steam-crypto.js";
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const MAX_FILE_SIZE = 100 * 1024 * 1024;
 const ITEM_PAGE_SIZE = 50;
 
 const state = {
@@ -668,7 +668,7 @@ async function loadFile(file) {
   if (!file) return;
   setLoadStatus("Reading and validating save...");
   try {
-    if (file.size > MAX_FILE_SIZE) throw new Error("The selected file exceeds the 10 MiB limit.");
+    if (file.size > MAX_FILE_SIZE) throw new Error("The selected file exceeds the 100 MiB limit.");
     const raw = new Uint8Array(await file.arrayBuffer());
     const decoded = decodeSave(raw, elements.formatSelect.value);
     const save = new P3RSave(decoded.decrypted);
