@@ -34,7 +34,7 @@ import {
   setPersonaValue,
 } from "./persona-stock.js";
 
-const MAX_FILE_SIZE = 1024 * 1024;
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ITEM_PAGE_SIZE = 50;
 const PARTY_FIELD_LABELS = { hp: "HP", sp: "SP", level: "level", experience: "EXP" };
 
@@ -493,7 +493,7 @@ async function loadFile(file) {
   if (!file) return;
   setLoadStatus("Reading and validating save...");
   try {
-    if (file.size > MAX_FILE_SIZE) throw new Error("The selected file exceeds the 1 MB limit.");
+    if (file.size > MAX_FILE_SIZE) throw new Error("The selected file exceeds the 10 MiB limit.");
     const raw = new Uint8Array(await file.arrayBuffer());
     if (!isContainer(raw)) {
       throw new Error("Unrecognized file. Select a Persona 5 Royal DATA.DAT save from a DATAnn folder.");
