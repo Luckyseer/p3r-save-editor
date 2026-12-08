@@ -251,6 +251,9 @@ input[type="checkbox"] { accent-color: var(--red); width: 17px; height: 17px; }
 .safety-dialog h2 { font-family: var(--display); font-weight: 400; font-size: 2.4rem; line-height: 1; text-transform: uppercase; }
 .safety-dialog p, .safety-dialog li { color: #3b3333; font-size: .82rem; line-height: 1.55; }
 .safety-dialog ul { padding-left: 20px; margin-bottom: 23px; }
+.download-dialog ol { padding-left: 20px; margin-bottom: 16px; }
+.download-dialog li + li { margin-top: 8px; }
+.download-dialog code { background: var(--black); color: white; padding: 1px 5px; overflow-wrap: anywhere; }
 .dialog-icon { float: right; display: grid; place-items: center; width: 56px; height: 56px; background: var(--red); color: white; clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%); font-size: 1.5rem; font-weight: 900; }
 .skill-dialog { width: min(620px, calc(100% - 28px)); max-height: min(760px, calc(100vh - 28px)); color: white; background: var(--coal); border: 2px solid white; box-shadow: 14px 14px 0 var(--red); padding: 0; }
 .skill-dialog::backdrop { background: rgba(0,0,0,.85); }

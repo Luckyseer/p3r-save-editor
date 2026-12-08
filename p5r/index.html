@@ -207,6 +207,21 @@
       </form>
     </dialog>
 
+    <dialog id="downloadDialog" class="safety-dialog download-dialog">
+      <form method="dialog">
+        <div class="dialog-icon">↓</div>
+        <p class="eyebrow">Download complete</p>
+        <h2>Put it back in its slot.</h2>
+        <ol>
+          <li>Close Persona 5 Royal.</li>
+          <li>Rename <code id="downloadedFileName">DATA_edited.DAT</code> to <code>DATA.DAT</code>.</li>
+          <li>Move it into the <code>DATAnn</code> folder of the slot you want to load, replacing the <code>DATA.DAT</code> there. That folder is in <code>%APPDATA%\SEGA\P5R\Steam\&lt;id&gt;\savedata</code>.</li>
+        </ol>
+        <p>Keep your original <code>DATA.DAT</code> backed up somewhere outside the Steam save folder.</p>
+        <button class="button button-primary" value="close">Got it</button>
+      </form>
+    </dialog>
+
     <dialog id="skillDialog" class="skill-dialog">
       <div class="skill-dialog-content">
         <div class="skill-dialog-heading">

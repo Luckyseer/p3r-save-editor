@@ -62,6 +62,7 @@ const elements = Object.fromEntries(
     "compendiumFilter", "compendiumSummary", "compendiumGrid", "unlockBaseCompendium",
     "unlockAllCompendium", "socialStats", "confidantList", "confidantSummary",
     "dirtyDot", "dirtyLabel", "resetChanges", "downloadSave", "safetyDialog", "toast",
+    "downloadDialog", "downloadedFileName",
     "skillDialog", "skillDialogTitle", "closeSkillDialog", "skillSearch",
     "skillResultCount", "skillChoices",
   ].map((id) => [id, document.getElementById(id)]),
@@ -537,6 +538,8 @@ async function downloadEditedSave() {
     anchor.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast(`Validated and downloaded ${outputName}.`);
+    elements.downloadedFileName.textContent = outputName;
+    if (typeof elements.downloadDialog.showModal === "function") elements.downloadDialog.showModal();
   } catch (error) {
     showToast(error.message || String(error), true);
   } finally {
