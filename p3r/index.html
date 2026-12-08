@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="theme-color" content="#07135e" />
+    <meta
+      name="description"
+      content="A private Persona 3 Reload save editor for Steam and decrypted saves."
+    />
+    <title>P3R Editor · Persona Save Lab</title>
+    <link rel="stylesheet" href="./styles.css?v=hub-1" />
+    <script type="module" src="./js/app.js"></script>
+  </head>
+  <body>
+    <div class="ambient-grid" aria-hidden="true"></div>
+    <header class="site-header">
+      <a class="brand" href="../" aria-label="Persona Save Lab: choose a game">
+        <span class="brand-mark">P3</span>
+        <span><strong>Persona Save Lab</strong><small>Reload editor</small></span>
+      </a>
+      <a class="switch-game" href="../">All games</a>
+    </header>
+
+    <main id="top">
+      <section id="landing" class="landing shell">
+        <div class="hero-copy">
+          <p class="eyebrow">Unofficial browser save editor</p>
+          <h1>Your save.<br /><em>Your rules.</em></h1>
+          <p class="hero-lede">
+            Inspect and edit P3R inventory, party values, Social Links, Elizabeth's
+            requests, and your Persona stock. Your save stays inside this browser tab.
+          </p>
+          <div class="hero-points" aria-label="Editor features">
+            <span>Steam + decrypted saves</span>
+            <span>No installation</span>
+            <span>No uploads</span>
+          </div>
+        </div>
+
+        <div class="load-panel panel">
+          <div class="step-label">01 / Load save</div>
+          <label class="format-field">
+            <span>Input format</span>
+            <select id="formatSelect">
+              <option value="auto">Auto-detect (recommended)</option>
+              <option value="steam">Steam encrypted</option>
+              <option value="gvas">Decrypted save</option>
+            </select>
+          </label>
+          <label id="dropZone" class="drop-zone" for="saveInput">
+            <input id="saveInput" type="file" accept=".sav,application/octet-stream" />
+            <span class="drop-icon" aria-hidden="true">↓</span>
+            <strong>Drop a .sav file here</strong>
+            <span>or click to choose one</span>
+            <small>Maximum save size: 100 MB</small>
+          </label>
+          <details class="save-location-guide">
+            <summary>Where is my Steam save?</summary>
+            <ol>
+              <li>Close Persona 3 Reload.</li>
+              <li>Press <kbd>Win</kbd> + <kbd>R</kbd>, paste <code>%APPDATA%\SEGA\P3R\Steam</code>, and press Enter.</li>
+              <li>Open the numbered folder and copy the <code>SaveDataNNN.sav</code> file you want to edit somewhere safe.</li>
+            </ol>
+          </details>
+          <div class="warning-strip">
+            <strong>Back up first.</strong> Any save modification can cause lost
+            progress, crashes, or an unusable save.
+          </div>
+          <p id="loadStatus" class="status-line" role="status"></p>
+        </div>
+      </section>
+
+      <section id="editor" class="editor-shell" hidden>
+        <aside class="editor-sidebar">
+          <div class="loaded-file">
+            <span>Loaded save</span>
+            <strong id="loadedFileName">—</strong>
+            <small id="loadedFileMeta">—</small>
+          </div>
+          <nav class="editor-nav" aria-label="Save sections">
+            <button class="nav-item active" data-tab="overview"><span>01</span>Overview</button>
+            <button class="nav-item" data-tab="inventory"><span>02</span>Inventory</button>
+            <button class="nav-item" data-tab="party"><span>03</span>Party</button>
+            <button class="nav-item" data-tab="personas"><span>04</span>Personas</button>
+            <button class="nav-item" data-tab="compendium"><span>05</span>Compendium</button>
+            <button class="nav-item" data-tab="social"><span>06</span>Social</button>
+            <button class="nav-item" data-tab="requests"><span>07</span>Requests</button>
+          </nav>
+          <div class="sidebar-note">
+            <strong>Privacy note</strong>
+            <p>Your save stays in this browser tab.</p>
+          </div>
+        </aside>
+
+        <div class="editor-main">
+          <section class="tab-panel active" data-panel="overview">
+            <div class="section-heading">
+              <div><p class="eyebrow">Save dashboard</p><h2>Overview</h2></div>
+            </div>
+            <div id="overviewCards" class="overview-grid"></div>
+            <div class="content-grid two-columns">
+              <article class="panel content-card">
+                <div class="card-heading"><h3>Core values</h3><span>Verified fields</span></div>
+                <div id="coreFields" class="field-grid"></div>
+              </article>
+              <article class="panel content-card">
+                <div class="card-heading"><h3>Session changes</h3><span id="changeCount">0 edits</span></div>
+                <div id="changeList" class="change-list empty-state">No changes yet.</div>
+              </article>
+            </div>
+            <article class="panel safety-card">
+              <div class="safety-symbol">!</div>
+              <div>
+                <h3>Save editing is inherently risky</h3>
+                <p>
+                  This tool validates structure and ranges, but cannot guarantee that every
+                  game-state combination is logically valid. Keep an untouched backup and
+                  never test an edited file as your only copy.
+                </p>
+              </div>
+            </article>
+          </section>
+
+          <section class="tab-panel" data-panel="inventory">
+            <div class="section-heading">
+              <div><p class="eyebrow">All item categories</p><h2>Inventory</h2></div>
+              <span id="inventorySummary" class="section-stat">—</span>
+            </div>
+            <div class="toolbar panel">
+              <label class="search-field"><span class="sr-only">Search items</span><input id="itemSearch" type="search" placeholder="Search by name or ID" /></label>
+              <label><span>Category</span><select id="itemCategory"><option value="all">All categories</option></select></label>
+              <label class="check-field"><input id="ownedOnly" type="checkbox" /><span>Owned only</span></label>
+              <label class="check-field"><input id="showUnused" type="checkbox" /><span>Show unused IDs</span></label>
+            </div>
+            <div class="table-panel panel">
+              <div class="data-table inventory-table" role="table" aria-label="Inventory items">
+                <div class="table-row table-head" role="row"><span>Item</span><span>Category</span><span>ID</span><span>Quantity</span></div>
+                <div id="inventoryRows"></div>
+              </div>
+              <div class="pagination"><button id="itemPrev" class="button button-quiet">← Previous</button><span id="itemPage">—</span><button id="itemNext" class="button button-quiet">Next →</button></div>
+            </div>
+          </section>
+
+          <section class="tab-panel" data-panel="party">
+            <div class="section-heading"><div><p class="eyebrow">Character values</p><h2>Party</h2></div><span class="section-stat">Ranges enforced</span></div>
+            <article class="panel party-formation-card">
+              <div class="card-heading"><h3>Current party</h3><span>Protagonist + up to 3 allies</span></div>
+              <p>Choose the allies saved in your active combat formation. Empty selections are moved to the end automatically.</p>
+              <div id="partyFormation" class="party-formation"></div>
+            </article>
+            <div class="info-callout warning">HP/SP changes edit current values, not calculated maximums. Party Persona skill editing is experimental; unusual or character-incompatible skills may behave incorrectly, and later level-ups may replace them.</div>
+            <div id="partyGrid" class="party-grid"></div>
+          </section>
+
+          <section class="tab-panel" data-panel="personas">
+            <div class="section-heading"><div><p class="eyebrow">Protagonist stock</p><h2>Personas</h2></div><span class="section-stat">12 slots</span></div>
+            <div class="info-callout warning">
+              Replacing a slot resets it to that Persona’s verified base level, stats, and starting skills. A missing Compendium registration is added automatically to prevent Persona-menu crashes. Entries marked DLC should only be used when that content is owned.
+            </div>
+            <div id="personaGrid" class="persona-grid"></div>
+          </section>
+
+          <section class="tab-panel" data-panel="compendium">
+            <div class="section-heading"><div><p class="eyebrow">Velvet Room registrations</p><h2>Compendium</h2></div><span id="compendiumSummary" class="section-stat">—</span></div>
+            <div class="info-callout warning">
+              Unlocking a Persona registers its verified base form. Locking removes its saved registration and may affect Compendium completion, summon discounts, and Theurgy availability. Carried Personas must remain unlocked. DLC entries should only be used when that content is owned.
+            </div>
+            <div id="compendiumRepair" class="info-callout danger compendium-repair" hidden>
+              <span id="compendiumRepairText"></span>
+              <button id="repairCompendium" class="button button-secondary" type="button">Repair entries</button>
+            </div>
+            <div class="toolbar panel compendium-toolbar">
+              <label class="search-field"><span class="sr-only">Search Compendium</span><input id="compendiumSearch" type="search" placeholder="Search by name, Arcana, or ID" /></label>
+              <label><span>Status</span><select id="compendiumFilter"><option value="all">All Personas</option><option value="unlocked">Unlocked</option><option value="locked">Locked</option></select></label>
+              <div class="compendium-actions" aria-label="Bulk Compendium actions">
+                <button id="unlockBaseCompendium" class="button button-secondary" type="button">Unlock all (no DLC)</button>
+                <button id="unlockAllCompendium" class="button button-quiet" type="button">Unlock all + DLC</button>
+              </div>
+            </div>
+            <div id="compendiumGrid" class="compendium-grid"></div>
+          </section>
+
+          <section class="tab-panel" data-panel="social">
+            <div class="section-heading"><div><p class="eyebrow">Relationships & attributes</p><h2>Social</h2></div><span class="section-stat">Rank 0–10</span></div>
+            <div class="content-grid social-layout">
+              <article class="panel content-card"><div class="card-heading"><h3>Social stats</h3><span>Raw point totals</span></div><div id="socialStats" class="field-grid"></div></article>
+              <article class="panel content-card"><div class="card-heading"><h3>Social Links</h3><span>Upper progress data preserved</span></div><div id="socialLinks" class="social-links"></div></article>
+            </div>
+          </section>
+
+          <section class="tab-panel" data-panel="requests">
+            <div class="section-heading"><div><p class="eyebrow">Velvet Room</p><h2>Elizabeth's Requests</h2></div><span id="requestSummary" class="section-stat">—</span></div>
+            <div class="info-callout warning">
+              Changing a status only updates the request list. Marking a request Done does not grant its reward or remove requested items, and starting a request early may skip its introduction.
+            </div>
+            <div class="toolbar panel">
+              <label class="search-field"><span class="sr-only">Search requests</span><input id="requestSearch" type="search" placeholder="Search by number or name" /></label>
+              <label><span>Status</span><select id="requestFilter"><option value="all">All requests</option><option value="0">Not started</option><option value="1">In progress</option><option value="3">Done</option></select></label>
+            </div>
+            <article class="panel content-card"><div id="requestList" class="request-list"></div></article>
+          </section>
+
+        </div>
+
+        <div class="export-bar">
+          <div class="export-status"><span id="dirtyDot"></span><strong id="dirtyLabel">No staged changes</strong><small>Original file remains untouched</small></div>
+          <button id="resetChanges" class="button button-quiet" disabled>Reset changes</button>
+          <button id="downloadSave" class="button button-primary" disabled>Validate & download</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer shell">
+      <p>Unofficial fan tool. Not affiliated with ATLUS or SEGA.</p>
+      <p><a href="https://github.com/illusionyy/P3R-Save-EnDecryptor">Encryption reference</a> · <a href="https://github.com/Hertzeil/p3rse">Save offset reference</a> · <a href="https://github.com/rirurin/p3rpc.nativetypes">Native layout reference</a> · <a href="https://github.com/aqiu384/megaten-database">Persona and Episode Aigis item data reference</a> · <a href="https://github.com/aqiu384/megaten-fusion-tool">Party skill reference</a> · <a href="https://github.com/rirurin/P3R-Project">Request table reference</a></p>
+    </footer>
+
+    <dialog id="safetyDialog" class="safety-dialog">
+      <form method="dialog">
+        <div class="dialog-icon">!</div>
+        <p class="eyebrow">Before you edit</p>
+        <h2>Keep your original save safe.</h2>
+        <p>Incorrect or story-incompatible values can make a save unloadable, cause crashes, or permanently block progress. This tool cannot account for every game flag combination.</p>
+        <ul><li>Exit P3R before replacing a live save.</li><li>Keep an untouched backup outside the Steam save folder.</li><li>Test the edited file before overwriting anything else.</li></ul>
+        <button class="button button-primary" value="confirm">I understand</button>
+      </form>
+    </dialog>
+
+    <dialog id="skillDialog" class="skill-dialog">
+      <div class="skill-dialog-content">
+        <div class="skill-dialog-heading">
+          <div><p class="eyebrow">Persona skill</p><h2 id="skillDialogTitle">Choose a skill</h2></div>
+          <button id="closeSkillDialog" class="button button-quiet" type="button">Cancel</button>
+        </div>
+        <label class="skill-search"><span>Search known skills</span><input id="skillSearch" type="search" placeholder="Type a skill name or ID" autocomplete="off" /></label>
+        <p id="skillResultCount" class="skill-result-count"></p>
+        <div id="skillChoices" class="skill-choices" role="listbox" aria-label="Known Persona skills"></div>
+      </div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

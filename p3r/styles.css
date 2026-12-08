@@ -27,12 +27,14 @@ button { cursor: pointer; }
 a { color: var(--cyan-soft); }
 .shell { width: min(1180px, calc(100% - 40px)); margin-inline: auto; }
 .ambient-grid { position: fixed; inset: 0; pointer-events: none; opacity: .24; background-image: linear-gradient(rgba(75,142,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(75,142,255,.12) 1px, transparent 1px); background-size: 44px 44px; mask-image: linear-gradient(to bottom, black, transparent 86%); }
-.site-header { position: relative; z-index: 3; height: 92px; display: flex; align-items: center; width: min(1320px, calc(100% - 40px)); margin: auto; }
+.site-header { position: relative; z-index: 3; height: 92px; display: flex; align-items: center; justify-content: space-between; gap: 20px; width: min(1320px, calc(100% - 40px)); margin: auto; }
 .brand { display: flex; gap: 12px; align-items: center; color: white; text-decoration: none; text-transform: uppercase; letter-spacing: .08em; }
 .brand-mark { display: grid; place-items: center; width: 48px; height: 48px; font-weight: 900; font-style: italic; font-size: 1.25rem; background: var(--cyan); color: var(--navy); clip-path: polygon(12% 0,100% 0,88% 100%,0 100%); }
 .brand strong, .brand small { display: block; }
 .brand strong { font-size: .94rem; }
 .brand small { color: var(--muted); font-size: .64rem; margin-top: 3px; }
+.switch-game { color: var(--cyan-soft); text-decoration: none; text-transform: uppercase; letter-spacing: .1em; font-size: .7rem; font-weight: 800; padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; background: rgba(9,24,101,.5); }
+.switch-game:hover, .switch-game:focus-visible { border-color: var(--cyan); color: white; outline: none; }
 
 .landing { min-height: calc(100vh - 150px); display: grid; grid-template-columns: 1.08fr .92fr; align-items: center; gap: 70px; padding-block: 56px 100px; position: relative; }
 .hero-copy { padding-left: 12px; }

@@ -27,8 +27,8 @@ jobs:
       - name: Build an allowlisted static artifact
         run: |
           mkdir -p _site
-          cp index.html styles.css .nojekyll LICENSE _site/
-          cp -R js data _site/
+          cp index.html hub.css .nojekyll LICENSE _site/
+          cp -R p3r p5r _site/
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

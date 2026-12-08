@@ -1,0 +1,70 @@
+:root {
+  color-scheme: dark;
+  --ink: #ffffff;
+  --muted: #a9adc2;
+  --p3-navy: #040c3e;
+  --p3-blue: #0b34c6;
+  --p3-cyan: #24d8ff;
+  --p5-red: #e5101f;
+  --p5-black: #0b0b0b;
+  --warning: #ffca52;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  background: linear-gradient(112deg, #061044 0 50%, #120606 50% 100%);
+}
+a { color: inherit; }
+h1, p { margin-top: 0; }
+
+.hub { flex: 1; width: min(1100px, calc(100% - 40px)); margin: 0 auto; padding: 80px 0 40px; }
+.hub-heading { text-align: center; margin-bottom: 56px; }
+.eyebrow { color: var(--muted); text-transform: uppercase; letter-spacing: .2em; font-size: .72rem; font-weight: 800; margin-bottom: 14px; }
+h1 { font-size: clamp(2.8rem, 7vw, 5.6rem); line-height: .9; letter-spacing: -.05em; text-transform: uppercase; margin-bottom: 22px; }
+.lede { color: #d3d6e6; font-size: 1.05rem; line-height: 1.6; max-width: 560px; margin: 0 auto; }
+
+.game-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.game-card { display: grid; grid-template-rows: auto 1fr auto; gap: 22px; min-height: 320px; padding: 30px; text-decoration: none; transition: transform .15s ease, box-shadow .15s ease; }
+.game-card:hover, .game-card:focus-visible { outline: none; transform: translateY(-4px); }
+.game-mark { display: grid; place-items: center; width: 74px; height: 64px; font-size: 1.55rem; font-weight: 900; font-style: italic; }
+.game-copy strong, .game-copy small { display: block; }
+.game-copy strong { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1; text-transform: uppercase; letter-spacing: -.03em; margin-bottom: 12px; }
+.game-copy small { font-size: .86rem; line-height: 1.55; }
+.game-cta { justify-self: start; text-transform: uppercase; font-weight: 900; font-size: .78rem; letter-spacing: .08em; padding: 11px 20px; }
+
+/* Persona 3 Reload: deep blue, cyan, soft glass. */
+.game-card.p3r { background: linear-gradient(145deg, rgba(13,56,179,.85), rgba(4,12,62,.95)); border: 1px solid rgba(140,196,255,.3); border-radius: 18px; box-shadow: 0 28px 70px rgba(0,4,38,.45); }
+.game-card.p3r:hover, .game-card.p3r:focus-visible { box-shadow: 0 0 0 2px var(--p3-cyan), 0 28px 70px rgba(0,4,38,.6); }
+.p3r .game-mark { background: var(--p3-cyan); color: var(--p3-navy); clip-path: polygon(12% 0, 100% 0, 88% 100%, 0 100%); }
+.p3r .game-copy small { color: #c9d5f5; }
+.p3r .game-cta { background: var(--p3-cyan); color: var(--p3-navy); border-radius: 8px; }
+
+/* Persona 5 Royal: red, black, white, hard edges. */
+.game-card.p5r { background: var(--p5-red); background-image: radial-gradient(rgba(0,0,0,.22) 1.5px, transparent 1.7px); background-size: 9px 9px; border: 3px solid white; box-shadow: 12px 12px 0 #000; }
+.game-card.p5r:hover, .game-card.p5r:focus-visible { box-shadow: 16px 16px 0 #000; transform: translate(-3px, -4px) rotate(-.4deg); }
+.p5r .game-mark { background: var(--p5-black); color: white; font-family: Impact, "Arial Black", sans-serif; font-style: normal; font-weight: 400; clip-path: polygon(10% 0, 100% 8%, 88% 100%, 0 90%); transform: rotate(-4deg); }
+.p5r .game-copy strong { font-family: Impact, "Arial Black", sans-serif; font-weight: 400; letter-spacing: .01em; }
+.p5r .game-copy small { color: rgba(255,255,255,.92); }
+.p5r .game-cta { background: white; color: var(--p5-black); clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
+
+.hub-warning { max-width: 640px; margin: 40px auto 0; padding: 12px 16px; border-left: 3px solid var(--warning); background: rgba(255,202,82,.08); color: #e9e1ca; font-size: .82rem; line-height: 1.5; }
+.hub-warning strong { color: var(--warning); }
+.hub-footer { display: flex; justify-content: space-between; gap: 20px; width: min(1100px, calc(100% - 40px)); margin: 0 auto; padding: 20px 0 40px; color: #8a8ea6; font-size: .72rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .game-card { transition: none; }
+}
+@media (max-width: 760px) {
+  body { background: linear-gradient(180deg, #061044 0 50%, #120606 50% 100%); }
+  .hub { padding-top: 48px; }
+  .game-grid { grid-template-columns: 1fr; }
+  .game-card { min-height: 0; }
+  .hub-footer { flex-direction: column; }
+}

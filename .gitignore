@@ -13,6 +13,9 @@ ITEM IDS.txt
 Save files/
 Edited Save files/
 *.sav
+*.DAT
+*.dat
+savedata/
 
 # Local previews and generated deployment output.
 browser-tests.png
