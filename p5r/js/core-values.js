@@ -1,16 +1,22 @@
 import {
+  CALENDAR_START,
+  CONSOLE_HEAD,
+  CONSOLE_NAME_LENGTH,
   DIFFICULTIES,
   MAX_PLAY_TIME_SECONDS,
   MONEY_MAX,
   MONEY_OFFSET,
+  NAME_BLOCK,
   PLAY_TIME_OFFSET,
   PLAY_TIME_TICKS_PER_SECOND,
   SOCIAL_STAT_MAX,
   SOCIAL_STATS,
   SOCIAL_STATS_OFFSET,
+  TIMES_OF_DAY,
 } from "./constants.js";
 
-// The 0x190-byte header is what the load menu shows:
+// Steam containers (native and converted) carry a 0x190-byte header that the
+// load menu shows:
 //   +0 play time ticks, +4 day, +6 time of day, +8 difficulty, +9 level,
 //   +0x10 last name, +0x50 first name, +0x90 preview text (UTF-8).
 const HEADER = Object.freeze({
@@ -26,6 +32,38 @@ const HEADER = Object.freeze({
 
 function headerView(save) {
   return new DataView(save.header.buffer, save.header.byteOffset, save.header.byteLength);
+}
+
+// PS4 data starts with its own big-endian preview head.
+function consoleHeadView(save) {
+  return new DataView(save.data.buffer, save.data.byteOffset, CONSOLE_HEAD.difficulty + 1);
+}
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+function formatCalendar(day, timeOfDay) {
+  const date = new Date(CALENDAR_START + day * 86_400_000);
+  const label = `${date.getUTCMonth() + 1}/${date.getUTCDate()}(${WEEKDAYS[date.getUTCDay()]})`;
+  return TIMES_OF_DAY[timeOfDay] ? `${label} ${TIMES_OF_DAY[timeOfDay]}` : label;
+}
+
+// A decrypted PS4 save has no container header; its preview comes from the
+// data head and the player name block ("First Last").
+function getConsoleHeader(save) {
+  const head = consoleHeadView(save);
+  const nameBytes = save.blockBytes(NAME_BLOCK)?.subarray(0, CONSOLE_NAME_LENGTH) ?? new Uint8Array();
+  const [firstName = "", ...rest] = toHalfWidth(readText(nameBytes)).trim().split(/\s+/);
+  const day = head.getUint16(CONSOLE_HEAD.day, false);
+  return {
+    firstName,
+    lastName: rest.join(" "),
+    calendar: formatCalendar(day, head.getUint16(CONSOLE_HEAD.timeOfDay, false)),
+    location: "",
+    day,
+    level: head.getUint8(CONSOLE_HEAD.level),
+    difficulty: DIFFICULTIES[head.getUint8(CONSOLE_HEAD.difficulty)] ?? "Unknown",
+    playTime: Math.floor(head.getUint32(CONSOLE_HEAD.playTime, false) / PLAY_TIME_TICKS_PER_SECOND),
+  };
 }
 
 function readText(bytes) {
@@ -66,6 +104,7 @@ function updateDescriptionLine(save, prefix, numbers) {
 }
 
 export function getHeader(save) {
+  if (!save.header) return getConsoleHeader(save);
   const view = headerView(save);
   const [lastOffset, lastLength] = HEADER.lastName;
   const [firstOffset, firstLength] = HEADER.firstName;
@@ -74,7 +113,8 @@ export function getHeader(save) {
   return {
     firstName: toHalfWidth(readText(save.header.subarray(firstOffset, firstOffset + firstLength))),
     lastName: toHalfWidth(readText(save.header.subarray(lastOffset, lastOffset + lastLength))),
-    calendar: calendar.trim(),
+    // Saves converted from PS4 may have no preview text.
+    calendar: calendar.trim() || formatCalendar(view.getUint16(HEADER.day, true), view.getUint8(HEADER.timeOfDay)),
     location: location.trim(),
     day: view.getUint16(HEADER.day, true),
     level: view.getUint8(HEADER.level),
@@ -84,6 +124,8 @@ export function getHeader(save) {
 }
 
 export function setHeaderLevel(save, level) {
+  if (save.hasConsoleHead) consoleHeadView(save).setUint8(CONSOLE_HEAD.level, level);
+  if (!save.header) return;
   headerView(save).setUint8(HEADER.level, level);
   updateDescriptionLine(save, "PLV", [level]);
 }
@@ -109,6 +151,8 @@ export function setPlayTime(save, seconds) {
   }
   const ticks = seconds * PLAY_TIME_TICKS_PER_SECOND;
   save.setU32(PLAY_TIME_OFFSET, ticks);
+  if (save.hasConsoleHead) consoleHeadView(save).setUint32(CONSOLE_HEAD.playTime, ticks, false);
+  if (!save.header) return;
   headerView(save).setUint32(HEADER.playTime, ticks, true);
   updateDescriptionLine(save, "PLAY TIME", [Math.floor(seconds / 3600), Math.floor((seconds % 3600) / 60)]);
 }

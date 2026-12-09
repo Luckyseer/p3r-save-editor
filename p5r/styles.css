@@ -97,6 +97,8 @@ input:disabled, select:disabled { opacity: .45; }
 .save-location-guide summary { cursor: pointer; color: white; font-size: .78rem; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; }
 .save-location-guide ol { margin: 12px 0 2px; padding-left: 20px; color: #d6cccc; font-size: .74rem; line-height: 1.55; }
 .save-location-guide li + li { margin-top: 7px; }
+.save-location-guide p { margin: 12px 0 2px; color: #d6cccc; font-size: .74rem; line-height: 1.55; }
+.save-location-guide p strong { color: white; }
 .save-location-guide code, .save-location-guide kbd { color: white; background: var(--red-dark); padding: 2px 5px; overflow-wrap: anywhere; }
 .warning-strip { border-left: 6px solid var(--warning); background: rgba(255,210,63,.08); padding: 12px 14px; color: #ebe3c8; font-size: .78rem; line-height: 1.5; margin-top: 17px; }
 .warning-strip strong { color: var(--warning); text-transform: uppercase; }

@@ -31,8 +31,9 @@ export function readPersonaEntry(save, base) {
   };
 }
 
-// Builds a Persona in its base form, as the game registers it on fusion.
-export function personaEntryBytes(persona, flags = PERSONA_VALID_FLAG) {
+// Builds a Persona in its base form, as the game registers it on fusion, in
+// the save's byte order (little-endian on Steam, big-endian on PS4).
+export function personaEntryBytes(persona, flags = PERSONA_VALID_FLAG, littleEndian = true) {
   if (
     !persona
     || !Number.isInteger(persona.id)
@@ -48,25 +49,25 @@ export function personaEntryBytes(persona, flags = PERSONA_VALID_FLAG) {
   }
   const bytes = new Uint8Array(PERSONA_ENTRY_SIZE);
   const view = new DataView(bytes.buffer);
-  view.setUint16(PERSONA_FIELDS.flags, flags, true);
-  view.setUint16(PERSONA_FIELDS.id, persona.id, true);
+  view.setUint16(PERSONA_FIELDS.flags, flags, littleEndian);
+  view.setUint16(PERSONA_FIELDS.id, persona.id, littleEndian);
   view.setUint8(PERSONA_FIELDS.level, persona.level);
-  view.setUint16(PERSONA_FIELDS.trait, persona.trait?.id ?? 0, true);
-  view.setUint32(PERSONA_FIELDS.experience, basePersonaExperience(persona.level), true);
+  view.setUint16(PERSONA_FIELDS.trait, persona.trait?.id ?? 0, littleEndian);
+  view.setUint32(PERSONA_FIELDS.experience, basePersonaExperience(persona.level), littleEndian);
   persona.skills.forEach((skill, index) => {
-    view.setUint16(PERSONA_FIELDS.skills + index * 2, skill.id, true);
+    view.setUint16(PERSONA_FIELDS.skills + index * 2, skill.id, littleEndian);
   });
   persona.stats.forEach((stat, index) => view.setUint8(PERSONA_FIELDS.stats + index, stat));
   return bytes;
 }
 
 export function writePersonaEntry(save, base, persona, flags = PERSONA_VALID_FLAG) {
-  save.writeBytes(base, personaEntryBytes(persona, flags));
+  save.writeBytes(base, personaEntryBytes(persona, flags, save.littleEndian));
 }
 
 export function clearPersonaEntry(save, base, flags = 0) {
   const bytes = new Uint8Array(PERSONA_ENTRY_SIZE);
-  new DataView(bytes.buffer).setUint16(PERSONA_FIELDS.flags, flags, true);
+  new DataView(bytes.buffer).setUint16(PERSONA_FIELDS.flags, flags, save.littleEndian);
   save.writeBytes(base, bytes);
 }
 
@@ -111,6 +112,6 @@ export function setPersonaEntrySkill(save, base, skillSlot, skillId) {
   if (!packed.length) throw new Error("A Persona needs at least one skill.");
   const bytes = new Uint8Array(PERSONA_SKILL_COUNT * 2);
   const view = new DataView(bytes.buffer);
-  packed.forEach((id, index) => view.setUint16(index * 2, id, true));
+  packed.forEach((id, index) => view.setUint16(index * 2, id, save.littleEndian));
   save.writeBytes(base + PERSONA_FIELDS.skills, bytes, { offset: base, length: PERSONA_ENTRY_SIZE });
 }

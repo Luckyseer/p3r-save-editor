@@ -8,7 +8,7 @@ Choose a game on the start page:
 - [Persona 3 Reload](https://luckyseer.github.io/p3r-save-editor/p3r/): Steam
   saves, including Episode Aigis saves, and supported decrypted saves
 - [Persona 5 Royal](https://luckyseer.github.io/p3r-save-editor/p5r/): Steam
-  saves
+  saves, decrypted PS4 saves, and PS4 saves converted to PC
 
 The selected file stays in the browser and the original file is never changed.
 
@@ -107,6 +107,18 @@ remove him or behave incorrectly after his story departure.
 5. Each `DATAnn` folder is one save slot. Copy the `DATA.DAT` file from the slot
    you want to edit to a safe working folder.
 
+## PS4 saves
+
+Export the save from your PS4 decrypted, using a save tool such as
+[Apollo Save Tool](https://github.com/bucanero/apollo-ps4), and load the
+`DATA.DAT` from the exported folder. After editing, rename the downloaded file
+back to `DATA.DAT`, put it in the exported folder, and import that folder to
+your PS4 with the same tool, which re-encrypts it for your console.
+
+PS4 saves converted to PC (for example with
+[fiber-saveutil](https://github.com/zarroboogs/fiber-saveutil)) can be edited
+the same way as native Steam saves.
+
 ## Use the P5R editor
 
 1. Open the hosted Persona Save Lab page and choose Persona 5 Royal.
@@ -139,15 +151,19 @@ Compendium. Entries marked DLC should only be used when that content is owned.
 
 ## P5R limitations
 
-- Only PC (Steam) saves with save version `0x31` are supported. Console saves
-  converted for PC are rejected.
+- Supported files: Steam saves (save version `0x31`), decrypted PS4 saves
+  (`0x2D`), and PS4 saves converted to PC. Switch, Xbox, and PS5-native saves
+  are not supported.
+- PS4 support was verified against decrypted saves on a computer. Test an
+  edited save on your console before relying on it.
 - Names and difficulty are shown but not editable. Difficulty can be changed in
   game.
 - The game also keeps an older copy of part of the save. The editor updates that
   copy only where it already matched the current data, and leaves it alone
   otherwise.
-- The downloaded file is usually larger than the original because the browser's
-  compression differs from the game's. This does not change the save contents.
+- A downloaded Steam file is usually larger than the original because the
+  browser's compression differs from the game's. This does not change the save
+  contents. Decrypted PS4 saves keep their exact size.
 
 # About
 

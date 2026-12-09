@@ -10,10 +10,10 @@
     <meta name="theme-color" content="#d7091e" />
     <meta
       name="description"
-      content="A private Persona 5 Royal save editor for Steam saves."
+      content="A private Persona 5 Royal save editor for Steam and decrypted PS4 saves."
     />
     <title>P5R Editor · Persona Save Lab</title>
-    <link rel="stylesheet" href="./styles.css?v=p5r-1" />
+    <link rel="stylesheet" href="./styles.css?v=p5r-2" />
     <script type="module" src="./js/app.js"></script>
   </head>
   <body>
@@ -36,7 +36,7 @@
             Compendium, Confidants, and social stats. Your save stays inside this browser tab.
           </p>
           <div class="hero-points" aria-label="Editor features">
-            <span>Steam saves</span>
+            <span>Steam &amp; PS4 saves</span>
             <span>No installation</span>
             <span>No uploads</span>
           </div>
@@ -52,13 +52,17 @@
             <small>Maximum save size: 10 MB</small>
           </label>
           <details class="save-location-guide">
-            <summary>Where is my Steam save?</summary>
+            <summary>Where is my save?</summary>
             <ol>
               <li>Close Persona 5 Royal.</li>
               <li>Press <kbd>Win</kbd> + <kbd>R</kbd>, paste <code>%APPDATA%\SEGA\P5R\Steam</code>, and press Enter.</li>
               <li>Open the numbered folder, then <code>savedata</code>. Each <code>DATAnn</code> folder is one save slot.</li>
               <li>Copy the <code>DATA.DAT</code> file from the slot you want to edit somewhere safe.</li>
             </ol>
+            <p>
+              <strong>PS4:</strong> export the save decrypted with a save tool such as Apollo Save Tool,
+              then load its <code>DATA.DAT</code>. PS4 saves converted to PC can be loaded as well.
+            </p>
           </details>
           <div class="warning-strip">
             <strong>Back up first.</strong> Any save modification can cause lost
@@ -212,12 +216,17 @@
         <div class="dialog-icon">↓</div>
         <p class="eyebrow">Download complete</p>
         <h2>Put it back in its slot.</h2>
-        <ol>
+        <ol data-download-steps="steam">
           <li>Close Persona 5 Royal.</li>
           <li>Rename <code id="downloadedFileName">DATA_edited.DAT</code> to <code>DATA.DAT</code>.</li>
           <li>Move it into the <code>DATAnn</code> folder of the slot you want to load, replacing the <code>DATA.DAT</code> there. That folder is in <code>%APPDATA%\SEGA\P5R\Steam\&lt;id&gt;\savedata</code>.</li>
         </ol>
-        <p>Keep your original <code>DATA.DAT</code> backed up somewhere outside the Steam save folder.</p>
+        <ol data-download-steps="console" hidden>
+          <li>Rename <code id="consoleDownloadedFileName">DATA_edited.DAT</code> to <code>DATA.DAT</code>.</li>
+          <li>Put it in the decrypted save folder you exported, replacing the <code>DATA.DAT</code> there.</li>
+          <li>Import that folder back to your PS4 with the same save tool, which re-encrypts it for your console.</li>
+        </ol>
+        <p>Keep your original <code>DATA.DAT</code> backed up somewhere safe, outside the game's save folder.</p>
         <button class="button button-primary" value="close">Got it</button>
       </form>
     </dialog>

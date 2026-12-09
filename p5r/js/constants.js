@@ -10,14 +10,49 @@ export const HEADER_COMPRESSED_FLAG = 0x1;
 export const DATA_COMPRESSED_FLAG = 0x2;
 export const HEADER_SIZE = 0x190;
 
-// Native Steam saves use payload version 0x31. PS4 saves converted to PC keep
-// the console layout (0x2D) and are not supported.
+// Native Steam saves use payload version 0x31. Decrypted PS4 saves, and PS4
+// saves converted to PC, use version 0x2D.
 export const PAYLOAD_VERSION = 0x31;
-export const PAYLOAD_SIZE = 0x30720;
-// The payload holds a second, older copy of the first 0x18210 bytes starting
-// at this offset. Edits are written to both copies so they stay consistent.
-export const SNAPSHOT_OFFSET = 0x18510;
-export const SNAPSHOT_LENGTH = PAYLOAD_SIZE - SNAPSHOT_OFFSET;
+export const CONSOLE_PAYLOAD_VERSION = 0x2d;
+
+// Both layouts are a list of numbered blocks holding the same fields:
+//   Steam: little-endian, 16-byte block headers from offset 0x10, each block
+//          padded to 16 bytes, ending with block 0xFFFFFFFF.
+//   PS4:   big-endian, 8-byte block headers from offset 0x48, no padding,
+//          ending with block 0x2000.
+// Offsets in this file are Steam offsets. Each one is translated to the same
+// position inside the same block of the loaded save. Block (id + 0x8000) is an
+// older copy of block id, kept in step where it still matches.
+export const SNAPSHOT_BLOCK_DELTA = 0x8000;
+export const STEAM_BLOCK_START = 0x10;
+export const STEAM_BLOCK_END = 0xffffffff;
+export const CONSOLE_BLOCK_START = 0x48;
+export const CONSOLE_BLOCK_END = 0x2000;
+// [block id, Steam data offset, size] for every block the editor uses.
+export const EDITED_BLOCKS = Object.freeze([
+  ...Array.from({ length: 10 }, (_, index) => [0x10001 + index, 0x20 + index * 0x2b0, 0x2a0]),
+  [0x10012, 0x1b30, 0x1a78], // inventory
+  [0x10013, 0x35c0, 0x4], // money
+  [0x10016, 0x4240, 0x5700], // Compendium
+  [0x1001a, 0x136a0, 0x188], // Confidants
+  [0x1001d, 0x139e0, 0xa], // social stats
+  [0x10021, 0x17390, 0x4], // play time
+]);
+// Player name block: UTF-8 "First Last" at the start of the PS4 layout.
+export const NAME_BLOCK = 0x1001c;
+export const CONSOLE_NAME_LENGTH = 56;
+
+// PS4 saves begin with a 0x48-byte big-endian preview of the save.
+export const CONSOLE_HEAD = Object.freeze({
+  day: 0x06,
+  timeOfDay: 0x08,
+  playTime: 0x0c,
+  level: 0x10,
+  difficulty: 0x11,
+});
+// Day 0 is Friday 1 April 2016. Only verified time-of-day values are named.
+export const CALENDAR_START = Date.UTC(2016, 3, 1);
+export const TIMES_OF_DAY = Object.freeze({ 3: "Afternoon", 4: "After School", 5: "Evening" });
 
 // Play time is counted at 30 ticks per second, in the header and the payload.
 export const PLAY_TIME_TICKS_PER_SECOND = 30;
@@ -29,7 +64,7 @@ export const MONEY_MAX = 9_999_999;
 
 export const DIFFICULTIES = Object.freeze(["Safety", "Easy", "Normal", "Hard", "Merciless"]);
 
-// Ten 0x2B0-byte unit records. Each stores its member number at +0x14, which
+// Ten 0x2B0-byte unit records (HP and SP are u32). Each stores its member number at +0x14, which
 // is checked before any party value is read or written.
 export const PARTY_BASE = 0x2c;
 export const PARTY_STRIDE = 0x2b0;

@@ -32,8 +32,8 @@ export function getParty(save) {
     const isJoker = member.key === "joker";
     return {
       ...member,
-      hp: save.u16(base + PARTY_FIELDS.hp),
-      sp: save.u16(base + PARTY_FIELDS.sp),
+      hp: save.u32(base + PARTY_FIELDS.hp),
+      sp: save.u32(base + PARTY_FIELDS.sp),
       level: isJoker ? save.u16(base + PARTY_FIELDS.level) : persona.level,
       experience: isJoker ? save.u32(base + PARTY_FIELDS.experience) : persona.experience,
       persona,
@@ -51,7 +51,7 @@ export function setPartyValue(save, memberKey, field, value) {
   }
   const base = memberBase(member.key);
   if (field === "hp" || field === "sp") {
-    save.setU16(base + PARTY_FIELDS[field], value);
+    save.setU32(base + PARTY_FIELDS[field], value);
   } else if (member.key === "joker") {
     if (field === "experience") save.setU32(base + PARTY_FIELDS.experience, value);
     else {

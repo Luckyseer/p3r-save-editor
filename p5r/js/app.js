@@ -13,7 +13,6 @@ import {
   unlockCompendiumPersonas,
 } from "./compendium.js";
 import { getConfidants, setConfidantRank } from "./confidants.js";
-import { isContainer } from "./container.js";
 import {
   getHeader,
   getMoney,
@@ -62,7 +61,7 @@ const elements = Object.fromEntries(
     "compendiumFilter", "compendiumSummary", "compendiumGrid", "unlockBaseCompendium",
     "unlockAllCompendium", "socialStats", "confidantList", "confidantSummary",
     "dirtyDot", "dirtyLabel", "resetChanges", "downloadSave", "safetyDialog", "toast",
-    "downloadDialog", "downloadedFileName",
+    "downloadDialog", "downloadedFileName", "consoleDownloadedFileName",
     "skillDialog", "skillDialogTitle", "closeSkillDialog", "skillSearch",
     "skillResultCount", "skillChoices",
   ].map((id) => [id, document.getElementById(id)]),
@@ -108,7 +107,13 @@ function setLoadStatus(message, isError = false) {
 }
 
 function describeFormat(save) {
+  if (save.format === "console") return "Decrypted PS4 save";
+  if (save.format === "converted") return "PS4 save converted to PC";
   return save.isEncrypted ? "Steam save" : "Decrypted Steam save";
+}
+
+function describeVersion(save) {
+  return `version 0x${save.version.toString(16).toUpperCase()}`;
 }
 
 function markChange(key, label, before, after, rerender = true) {
@@ -168,7 +173,7 @@ function renderOverview() {
     ["Character", name, `Level ${header.level} · ${header.difficulty}`],
     ["Calendar", header.calendar || "Unavailable", header.location || "Story date"],
     ["Play time", formatDuration(playTime), "Stored in this save"],
-    ["Format", describeFormat(state.save), "Save version 0x31"],
+    ["Format", describeFormat(state.save), `Save ${describeVersion(state.save)}`],
   ];
   elements.overviewCards.innerHTML = metrics.map(([label, value, detail]) => `
     <div class="metric-card"><span>${escapeHtml(label)}</span><strong title="${escapeHtml(value)}">${escapeHtml(value)}</strong><small>${escapeHtml(detail)}</small></div>
@@ -475,6 +480,7 @@ function editSafely(mutation, rerender) {
 }
 
 function bytesEqual(left, right) {
+  if (!left || !right) return left === right;
   return left.length === right.length && left.every((byte, index) => byte === right[index]);
 }
 
@@ -495,8 +501,8 @@ async function loadFile(file) {
   try {
     if (file.size > MAX_FILE_SIZE) throw new Error("The selected file exceeds the 10 MiB limit.");
     const raw = new Uint8Array(await file.arrayBuffer());
-    if (!isContainer(raw)) {
-      throw new Error("Unrecognized file. Select a Persona 5 Royal DATA.DAT save from a DATAnn folder.");
+    if (!P5RSave.isSaveFile(raw)) {
+      throw new Error("Unrecognized file. Select a Persona 5 Royal DATA.DAT save: a Steam save from a DATAnn folder, or a decrypted PS4 save.");
     }
     const save = await P5RSave.fromBytes(raw);
     await packAndVerify(save);
@@ -506,7 +512,7 @@ async function loadFile(file) {
     state.changes.clear();
     state.itemPage = 1;
     elements.loadedFileName.textContent = state.fileName;
-    elements.loadedFileMeta.textContent = `${describeFormat(save)} - version 0x31`;
+    elements.loadedFileMeta.textContent = `${describeFormat(save)} - ${describeVersion(save)}`;
     elements.landing.hidden = true;
     elements.editor.hidden = false;
     renderAll();
@@ -539,6 +545,10 @@ async function downloadEditedSave() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast(`Validated and downloaded ${outputName}.`);
     elements.downloadedFileName.textContent = outputName;
+    elements.consoleDownloadedFileName.textContent = outputName;
+    const isConsole = state.save.format === "console";
+    elements.downloadDialog.querySelector("[data-download-steps=steam]").hidden = isConsole;
+    elements.downloadDialog.querySelector("[data-download-steps=console]").hidden = !isConsole;
     if (typeof elements.downloadDialog.showModal === "function") elements.downloadDialog.showModal();
   } catch (error) {
     showToast(error.message || String(error), true);
