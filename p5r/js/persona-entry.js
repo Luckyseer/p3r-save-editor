@@ -87,6 +87,13 @@ export function setPersonaEntryValue(save, base, field, value) {
     save.setU32(base + PERSONA_FIELDS.experience, value, scope);
     return;
   }
+  if (field === "trait") {
+    if (!Number.isInteger(value) || value < 1 || value > 0xffff) {
+      throw new Error("Invalid trait ID.");
+    }
+    save.setU16(base + PERSONA_FIELDS.trait, value, scope);
+    return;
+  }
   const statIndex = PERSONA_STAT_NAMES.indexOf(field);
   if (statIndex < 0) throw new Error("Unknown Persona field.");
   if (!Number.isInteger(value) || value < 1 || value > 99) {

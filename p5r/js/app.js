@@ -42,6 +42,8 @@ const state = {
   personas: [],
   skills: [],
   personaById: new Map(),
+  traits: [],
+  traitNames: new Map(),
   skillNames: new Map(),
   originalRaw: null,
   save: null,
@@ -155,6 +157,18 @@ function personaName(personaId) {
   return state.personaById.get(personaId)?.name
     ?? PARTY_PERSONA_NAMES[personaId]
     ?? `Unknown Persona ${personaId}`;
+}
+
+function traitName(traitId) {
+  return state.traitNames.get(traitId) || `Unknown trait ${traitId}`;
+}
+
+function traitOptions(currentId) {
+  const currentKnown = state.traitNames.has(currentId);
+  return [
+    ...(!currentKnown ? [`<option value="${currentId}" selected>${currentId ? `Unknown trait ${currentId}` : "No trait"}</option>`] : []),
+    ...state.traits.map((trait) => `<option value="${trait.id}" ${trait.id === currentId ? "selected" : ""}>${escapeHtml(trait.name)}</option>`),
+  ].join("");
 }
 
 function skillName(skillId) {
@@ -299,6 +313,7 @@ function renderPersonas(openSkillEditor = null) {
         <div class="persona-fields">
           <label><span>Level</span><input type="number" min="1" max="99" value="${stock.level || 1}" data-persona-slot="${stock.slot}" data-persona-field="level" ${disabled} /></label>
           <label><span>Experience</span><input type="number" min="0" max="9999999" value="${stock.experience}" data-persona-slot="${stock.slot}" data-persona-field="experience" ${disabled} /></label>
+          <label class="persona-trait"><span>Trait</span><select data-persona-slot="${stock.slot}" data-persona-field="trait" ${disabled}>${stock.id ? traitOptions(stock.trait) : '<option value="0">No trait</option>'}</select></label>
         </div>
         <div class="persona-stats">
           ${PERSONA_STAT_NAMES.map((field, index) => `<label><span>${field.slice(0, 2)}</span><input type="number" min="1" max="99" value="${stock.stats[index] || 1}" aria-label="${field}" data-persona-slot="${stock.slot}" data-persona-field="${field}" ${disabled} /></label>`).join("")}
@@ -653,6 +668,13 @@ function handleChange(target) {
     const field = target.dataset.personaField;
     editSafely(() => {
       const beforeStock = getPersonaStock(state.save)[slot];
+      if (field === "trait") {
+        const after = Number(target.value);
+        if (!state.traitNames.has(after)) throw new Error("Choose a trait from the list.");
+        setPersonaValue(state.save, slot, field, after);
+        markChange(`persona:${slot}:${field}`, `Slot ${slot + 1} trait`, traitName(beforeStock.trait), traitName(after));
+        return;
+      }
       const before = field === "level" ? beforeStock.level
         : field === "experience" ? beforeStock.experience
           : beforeStock.stats[PERSONA_STAT_NAMES.indexOf(field)];
@@ -830,6 +852,9 @@ async function initialize() {
     state.items = items;
     state.personas = personas;
     state.personaById = new Map(personas.map((persona) => [persona.id, persona]));
+    state.traitNames = new Map(personas.filter((persona) => persona.trait?.id).map((persona) => [persona.trait.id, persona.trait.name]));
+    state.traits = [...state.traitNames].map(([id, name]) => ({ id, name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
     state.skills = [...skills].sort((left, right) => left.name.localeCompare(right.name));
     state.skillNames = new Map(skills.map((skill) => [skill.id, skill.name]));
     Object.entries(ITEM_CATEGORIES).forEach(([id, category]) => {
