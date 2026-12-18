@@ -14,7 +14,19 @@ export const SUPPORTED_CLASS_MARKERS = Object.freeze([
 ]);
 
 export const SUPPORTED_VERSIONS = new Set([1, 2]);
-export const VERSION_INDEX_OFFSET = Object.freeze({ 1: 0, 2: 4 });
+// SaveDataArea indexes in this file are for the original release layout. A
+// later game update inserted four words without changing SaveGameVersion, so
+// version 2 saves exist in both layouts. Compared across 15 original-layout and
+// 6 updated-layout Steam saves, three words are inserted between indexes 1495
+// and 1511 (before Elizabeth's request table) and a fourth between 1602 and
+// 1925 (before the gameplay blocks). No edited field lies in either gap.
+export const SAVE_LAYOUTS = Object.freeze(["original", "updated"]);
+export const UPDATED_LAYOUT_SHIFTS = Object.freeze([
+  { from: 1925, shift: 4 },
+  { from: 1511, shift: 3 },
+]);
+// Used only when a save's party formation does not identify its layout.
+export const LAYOUT_BY_VERSION = Object.freeze({ 1: "original", 2: "updated" });
 // P3R stores this counter at 30 ticks per elapsed second. Its maximum stored
 // value of 107,998,200 corresponds to the game's 999h 59m display limit.
 export const PLAY_TIME_TICKS_PER_SECOND = 30;
@@ -34,9 +46,9 @@ export const DIFFICULTY_WORD_INDEX = 384;
 export const DIFFICULTY_FLAG_MASK = 0x0003e000;
 
 // The serialized ItemBag begins 12 bytes earlier than the current in-memory
-// UGlobalWork declaration. These bases were verified against three real Steam
-// SaveGameVersion 2 files and their recent-item acquisition history.
-export const ITEM_BAG_ARRAY_BASE = Object.freeze({ 1: 5368, 2: 5372 });
+// UGlobalWork declaration. This original-layout base was verified against real
+// Steam saves in both layouts and their recent-item acquisition history.
+export const ITEM_BAG_ARRAY_BASE = 5368;
 export const RECENT_ITEMS_OFFSET = 0x1d00;
 export const RECENT_ITEMS_COUNT = 30;
 

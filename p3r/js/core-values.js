@@ -12,11 +12,11 @@ import {
   PLAY_TIME_TICKS_PER_SECOND,
   SOCIAL_LINKS,
   SOCIAL_STATS,
-  VERSION_INDEX_OFFSET,
 } from "./constants.js";
 
-export function versionedIndex(save, versionOneIndex) {
-  return versionOneIndex + VERSION_INDEX_OFFSET[save.version];
+// Maps an original-layout SaveDataArea index to where this save stores it.
+export function versionedIndex(save, originalIndex) {
+  return save.layoutIndex(originalIndex);
 }
 
 export function getCoreValues(save) {

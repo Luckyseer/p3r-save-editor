@@ -2,8 +2,9 @@ import { versionedIndex } from "./core-values.js";
 
 // Elizabeth's requests are stored as one status byte per slot of the game's
 // VelvetRoomQuestDataAsset table (128 slots, four per word). Verified against
-// the in-game request list of a SaveGameVersion 2 save (raw word 1522).
-export const REQUEST_STATUS_BASE = 1518;
+// the in-game request list of an updated-layout save (raw word 1522) and the
+// request data of 15 original-layout saves (raw word 1519).
+export const REQUEST_STATUS_BASE = 1519;
 export const REQUEST_SLOT_COUNT = 128;
 
 export const REQUEST_STATUSES = Object.freeze([

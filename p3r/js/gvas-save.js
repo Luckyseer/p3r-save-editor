@@ -1,8 +1,15 @@
 import {
   ASTREA_CLASS_MARKER,
+  EPISODE_AIGIS_PARTY_MEMBERS,
+  LAYOUT_BY_VERSION,
+  PARTY_FORMATION_BASE,
+  PARTY_FORMATION_WORD_COUNT,
+  PARTY_MEMBERS,
+  SAVE_LAYOUTS,
   SUPPORTED_CLASS_MARKERS,
   PLAY_TIME_TICKS_PER_SECOND,
   SUPPORTED_VERSIONS,
+  UPDATED_LAYOUT_SHIFTS,
 } from "./constants.js";
 import {
   concatBytes,
@@ -22,6 +29,19 @@ function propertyPrefix(name, type, size) {
 export const SAVE_DATA_PREFIX = propertyPrefix("SaveDataArea", "UInt32Property", 4);
 export const SAVE_DATA_RECORD_SIZE = SAVE_DATA_PREFIX.length + 4 + 1 + 4;
 
+const KNOWN_PARTY_IDS = new Set(
+  [...PARTY_MEMBERS, ...EPISODE_AIGIS_PARTY_MEMBERS].map((member) => member.id),
+);
+const PROTAGONIST_ID = PARTY_MEMBERS.find((member) => member.key === "protagonist").id;
+const EPISODE_AIGIS_LEADER_ID = EPISODE_AIGIS_PARTY_MEMBERS.find((member) => member.key === "aigis").id;
+
+// Where a save in the given layout stores an original-layout index.
+export function layoutIndex(layout, originalIndex) {
+  if (layout === "original") return originalIndex;
+  const region = UPDATED_LAYOUT_SHIFTS.find(({ from }) => originalIndex >= from);
+  return originalIndex + (region?.shift ?? 0);
+}
+
 export class P3RSave {
   constructor(decrypted) {
     this.bytes = decrypted.slice();
@@ -36,6 +56,37 @@ export class P3RSave {
     this.isEpisodeAigis = saveClass === ASTREA_CLASS_MARKER;
     this.saveClass = saveClass;
     this.reindex();
+    this.layout = this.detectLayout();
+  }
+
+  layoutIndex(originalIndex) {
+    return layoutIndex(this.layout, originalIndex);
+  }
+
+  // The party formation is the leader followed by other party members, with
+  // no gaps. Read at the wrong layout it lands in unrelated data, so a valid
+  // formation identifies the layout even though SaveGameVersion does not.
+  detectLayout() {
+    const leaderId = this.isEpisodeAigis ? EPISODE_AIGIS_LEADER_ID : PROTAGONIST_ID;
+    const matches = SAVE_LAYOUTS.filter((layout) => this.hasPartyFormationAt(
+      layoutIndex(layout, PARTY_FORMATION_BASE),
+      leaderId,
+    ));
+    return matches.length === 1 ? matches[0] : LAYOUT_BY_VERSION[this.version];
+  }
+
+  hasPartyFormationAt(base, leaderId) {
+    const ids = [];
+    for (let wordIndex = 0; wordIndex < PARTY_FORMATION_WORD_COUNT; wordIndex += 1) {
+      const word = this.getWord(base + wordIndex);
+      ids.push(word & 0xffff, word >>> 16);
+    }
+    const firstEmpty = ids.indexOf(0);
+    const members = firstEmpty < 0 ? ids : ids.slice(0, firstEmpty);
+    return members[0] === leaderId
+      && members.every((id) => KNOWN_PARTY_IDS.has(id))
+      && new Set(members).size === members.length
+      && ids.slice(members.length).every((id) => id === 0);
   }
 
   reindex() {

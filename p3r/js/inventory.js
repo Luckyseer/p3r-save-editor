@@ -4,8 +4,9 @@ import {
   RECENT_ITEMS_COUNT,
   RECENT_ITEMS_OFFSET,
 } from "./constants.js";
+import { versionedIndex } from "./core-values.js";
 
-export function locateItem(itemId, version) {
+export function locateItem(save, itemId) {
   if (!Number.isInteger(itemId) || itemId < 0 || itemId > 0xffff) {
     throw new Error("This item ID is not supported.");
   }
@@ -19,18 +20,18 @@ export function locateItem(itemId, version) {
   return {
     category,
     localId,
-    arrayIndex: ITEM_BAG_ARRAY_BASE[version] + Math.floor(byteOffset / 4),
+    arrayIndex: versionedIndex(save, ITEM_BAG_ARRAY_BASE) + Math.floor(byteOffset / 4),
     byteLane: byteOffset % 4,
   };
 }
 
 export function getItemQuantity(save, itemId) {
-  const location = locateItem(itemId, save.version);
+  const location = locateItem(save, itemId);
   return (save.getWord(location.arrayIndex) >>> (location.byteLane * 8)) & 0xff;
 }
 
 function markItemRecent(save, itemId) {
-  const start = ITEM_BAG_ARRAY_BASE[save.version] + RECENT_ITEMS_OFFSET / 4;
+  const start = versionedIndex(save, ITEM_BAG_ARRAY_BASE) + RECENT_ITEMS_OFFSET / 4;
   const current = Array.from(
     { length: RECENT_ITEMS_COUNT },
     (_, index) => save.getWord(start + index),
@@ -47,7 +48,7 @@ export function setItemQuantity(save, itemId, quantity) {
   if (!Number.isInteger(quantity) || quantity < 0 || quantity > 99) {
     throw new Error("Item quantity must be between 0 and 99.");
   }
-  const location = locateItem(itemId, save.version);
+  const location = locateItem(save, itemId);
   const oldQuantity = getItemQuantity(save, itemId);
   const shift = location.byteLane * 8;
   const oldWord = save.getWord(location.arrayIndex);
