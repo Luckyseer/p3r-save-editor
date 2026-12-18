@@ -56,7 +56,9 @@ export class P3RSave {
     this.isEpisodeAigis = saveClass === ASTREA_CLASS_MARKER;
     this.saveClass = saveClass;
     this.reindex();
-    this.layout = this.detectLayout();
+    // layoutConfirmed is false when the layout had to be assumed from the
+    // save version because the party formation matched neither layout.
+    ({ layout: this.layout, confirmed: this.layoutConfirmed } = this.detectLayout());
   }
 
   layoutIndex(originalIndex) {
@@ -72,7 +74,9 @@ export class P3RSave {
       layoutIndex(layout, PARTY_FORMATION_BASE),
       leaderId,
     ));
-    return matches.length === 1 ? matches[0] : LAYOUT_BY_VERSION[this.version];
+    return matches.length === 1
+      ? { layout: matches[0], confirmed: true }
+      : { layout: LAYOUT_BY_VERSION[this.version], confirmed: false };
   }
 
   hasPartyFormationAt(base, leaderId) {

@@ -211,7 +211,8 @@ input[type="checkbox"] { accent-color: var(--cyan); width: 17px; height: 17px; }
 .safety-dialog form { padding: 30px; }
 .safety-dialog h2 { font-size: 2.3rem; line-height: .95; text-transform: uppercase; letter-spacing: -.05em; }
 .safety-dialog p, .safety-dialog li { color: #c4cdeb; font-size: .82rem; line-height: 1.55; }
-.safety-dialog ul { padding-left: 20px; margin-bottom: 23px; }
+.safety-dialog ul, .safety-dialog ol { padding-left: 20px; margin-bottom: 23px; }
+.safety-dialog p strong { color: white; }
 .dialog-icon { float: right; display: grid; place-items: center; width: 52px; height: 52px; background: var(--danger); border-radius: 50%; font-size: 1.5rem; font-weight: 900; }
 .skill-dialog { width: min(620px, calc(100% - 28px)); max-height: min(760px, calc(100vh - 28px)); color: white; background: linear-gradient(145deg,#101d70,#080f45); border: 1px solid rgba(85,211,255,.45); border-radius: 18px; box-shadow: 0 35px 100px #000a; padding: 0; }
 .skill-dialog::backdrop { background: rgba(0,3,28,.82); backdrop-filter: blur(8px); }

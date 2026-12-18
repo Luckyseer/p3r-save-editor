@@ -86,6 +86,7 @@ const elements = Object.fromEntries(
     "socialStats", "socialLinks", "requestSummary", "requestSearch", "requestFilter",
     "requestList",
     "dirtyDot", "dirtyLabel", "resetChanges", "downloadSave", "safetyDialog", "toast",
+    "oldSaveDialog", "oldSaveEyebrow", "oldSaveTitle", "oldSaveReason",
     "skillDialog", "skillDialogTitle", "closeSkillDialog", "skillSearch",
     "skillResultCount", "skillChoices",
   ].map((id) => [id, document.getElementById(id)]),
@@ -664,6 +665,34 @@ function editSafely(mutation, rerender) {
   }
 }
 
+function layoutWarning(save) {
+  if (!save.layoutConfirmed) {
+    return {
+      label: "layout unconfirmed",
+      eyebrow: "Save layout unconfirmed",
+      title: "This save could not be fully read.",
+      reason: "The editor could not confirm how this save's data is laid out. This usually means it was made with an older version of Persona 3 Reload, so some values may be shown or written incorrectly.",
+    };
+  }
+  if (save.layout === "original") {
+    return {
+      label: "older game version",
+      eyebrow: "Older save detected",
+      title: "This save is from an older game version.",
+      reason: "It was made before a Persona 3 Reload update that changed how saves are laid out. The editor can read it, but older saves have had less testing, so some values may be shown or written incorrectly.",
+    };
+  }
+  return null;
+}
+
+function showLayoutWarning(warning) {
+  if (!warning || typeof elements.oldSaveDialog?.showModal !== "function") return;
+  elements.oldSaveEyebrow.textContent = warning.eyebrow;
+  elements.oldSaveTitle.textContent = warning.title;
+  elements.oldSaveReason.textContent = warning.reason;
+  elements.oldSaveDialog.showModal();
+}
+
 async function loadFile(file) {
   if (!file) return;
   setLoadStatus("Reading and validating save...");
@@ -684,13 +713,19 @@ async function loadFile(file) {
     state.changes.clear();
     state.itemPage = 1;
     elements.loadedFileName.textContent = state.fileName;
-    elements.loadedFileMeta.textContent = `${describeFormat(state.format, state.save)} - save version ${state.save.version}`;
+    const warning = layoutWarning(state.save);
+    elements.loadedFileMeta.textContent = [
+      describeFormat(state.format, state.save),
+      `save version ${state.save.version}`,
+      warning?.label,
+    ].filter(Boolean).join(" - ");
     elements.landing.hidden = true;
     elements.editor.hidden = false;
     renderAll();
     setLoadStatus("");
     showToast(`Loaded and validated ${state.fileName}.`);
     window.scrollTo({ top: 0, behavior: "smooth" });
+    showLayoutWarning(warning);
   } catch (error) {
     setLoadStatus(error.message || String(error), true);
     showToast(error.message || String(error), true);
