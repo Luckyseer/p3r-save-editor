@@ -49,19 +49,22 @@ export const DIFFICULTY_FLAG_MASK = 0x0003e000;
 // UGlobalWork declaration. This original-layout base was verified against real
 // Steam saves in both layouts and their recent-item acquisition history.
 export const ITEM_BAG_ARRAY_BASE = 5368;
+export const ITEM_QUANTITY_MAX = 99;
 export const RECENT_ITEMS_OFFSET = 0x1d00;
 export const RECENT_ITEMS_COUNT = 30;
 
+// Event Items hold story keys, so bulk edits skip them. The game only ever
+// grants one of each costume.
 export const ITEM_CATEGORIES = Object.freeze({
   0: { name: "Weapons", offset: 0x0000, size: 1024 },
   1: { name: "Armor", offset: 0x0400, size: 1024 },
   2: { name: "Footwear", offset: 0x0800, size: 1024 },
   3: { name: "Accessories", offset: 0x0c00, size: 512 },
   4: { name: "Items", offset: 0x0e00, size: 1024 },
-  5: { name: "Event Items", offset: 0x1200, size: 256 },
+  5: { name: "Event Items", offset: 0x1200, size: 256, keyItems: true },
   6: { name: "Materials", offset: 0x1300, size: 1024 },
   7: { name: "Skill Cards", offset: 0x1700, size: 1024 },
-  8: { name: "Costumes", offset: 0x1b00, size: 512 },
+  8: { name: "Costumes", offset: 0x1b00, size: 512, bulkMax: 1 },
 });
 
 export const CORE_FIELDS = Object.freeze({

@@ -28,7 +28,13 @@ import {
   unlockCompendiumPersonas,
 } from "./compendium.js";
 import { P3RSave } from "./gvas-save.js";
-import { getItemQuantity, setItemQuantity } from "./inventory.js";
+import {
+  applyBulkQuantities,
+  getBulkCategories,
+  getItemQuantity,
+  planBulkQuantities,
+  setItemQuantity,
+} from "./inventory.js";
 import {
   getCombatAllies,
   getPartyFormation,
@@ -79,7 +85,8 @@ const elements = Object.fromEntries(
     "landing", "editor", "formatSelect", "dropZone", "saveInput", "loadStatus",
     "loadedFileName", "loadedFileMeta", "overviewCards", "coreFields", "changeCount",
     "changeList", "itemSearch", "itemCategory", "ownedOnly",
-    "showUnused", "inventorySummary", "inventoryRows", "itemPrev", "itemNext",
+    "openBulk", "bulkDialog", "bulkQuantity", "bulkCategories", "bulkSummary",
+    "cancelBulk", "applyBulk", "showUnused", "inventorySummary", "inventoryRows", "itemPrev", "itemNext",
     "itemPage", "partyFormation", "partyGrid", "personaGrid", "compendiumSearch",
     "compendiumFilter", "compendiumSummary", "compendiumGrid", "unlockBaseCompendium",
     "unlockAllCompendium", "compendiumRepair", "compendiumRepairText", "repairCompendium",
@@ -138,6 +145,54 @@ function setLoadStatus(message, isError = false) {
 function describeFormat(format, save = null) {
   const formatLabel = format === "steam" ? "Steam save" : "Decrypted save";
   return save?.isEpisodeAigis ? `${formatLabel} · Episode Aigis` : formatLabel;
+}
+
+function readBulkChanges() {
+  const categoryIds = [...elements.bulkCategories.querySelectorAll("input:checked")]
+    .map((input) => Number(input.value));
+  return planBulkQuantities(
+    state.save,
+    state.items,
+    categoryIds,
+    parseInteger(elements.bulkQuantity.value, "Quantity"),
+  );
+}
+
+function renderBulkSummary() {
+  let count = 0;
+  let message;
+  try {
+    count = readBulkChanges().length;
+    message = count
+      ? `${count.toLocaleString()} ${count === 1 ? "item" : "items"} will be added or raised.`
+      : "Nothing to change with these choices.";
+  } catch (error) {
+    message = error.message;
+  }
+  elements.bulkSummary.textContent = message;
+  elements.applyBulk.disabled = !count;
+}
+
+function openBulkDialog() {
+  elements.bulkQuantity.value = elements.bulkQuantity.defaultValue;
+  elements.bulkCategories.innerHTML = getBulkCategories().map((category) => `
+    <label class="bulk-category"><input type="checkbox" value="${category.id}" ${category.selected ? "checked" : ""} /><span>${escapeHtml(category.name)}${category.max === 1 ? " (one of each)" : ""}</span></label>`).join("");
+  renderBulkSummary();
+  elements.bulkDialog.showModal();
+}
+
+function applyBulkItems() {
+  editSafely(() => {
+    const changes = readBulkChanges();
+    applyBulkQuantities(state.save, changes);
+    for (const { item, before, after } of changes) {
+      markChange(`item:${item.id}`, `${itemName(item.id)} quantity`, before, after, false);
+    }
+    showToast(`Updated ${changes.length.toLocaleString()} ${changes.length === 1 ? "item" : "items"}.`);
+  }, () => {
+    renderInventory();
+    renderChanges();
+  });
 }
 
 function markChange(key, label, before, after, rerender = true) {
@@ -1000,6 +1055,10 @@ function bindToolbarEvents() {
       renderInventory();
     });
   }
+  elements.openBulk.addEventListener("click", openBulkDialog);
+  elements.cancelBulk.addEventListener("click", () => elements.bulkDialog.close());
+  elements.bulkDialog.addEventListener("input", renderBulkSummary);
+  elements.bulkDialog.querySelector("form").addEventListener("submit", applyBulkItems);
   elements.itemPrev.addEventListener("click", () => { state.itemPage -= 1; renderInventory(); });
   elements.itemNext.addEventListener("click", () => { state.itemPage += 1; renderInventory(); });
   elements.compendiumSearch.addEventListener("input", renderCompendium);

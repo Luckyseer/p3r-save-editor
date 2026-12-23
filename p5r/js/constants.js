@@ -169,6 +169,8 @@ export const SOCIAL_STATS = Object.freeze([
   { key: "kindness", label: "Kindness", levels: [[0, "Inoffensive"], [14, "Considerate"], [47, "Empathetic"], [94, "Selfless"], [136, "Angelic"]] },
 ]);
 
+export const ITEM_QUANTITY_MAX = 99;
+
 // Item quantities are one byte per item, indexed by the low 12 bits of the
 // game's item ID; the high 4 bits select the category. Verified against the
 // recent-item history and every party member's equipment.

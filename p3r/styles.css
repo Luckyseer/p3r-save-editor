@@ -214,6 +214,21 @@ input[type="checkbox"] { accent-color: var(--cyan); width: 17px; height: 17px; }
 .safety-dialog ul, .safety-dialog ol { padding-left: 20px; margin-bottom: 23px; }
 .safety-dialog p strong { color: white; }
 .dialog-icon { float: right; display: grid; place-items: center; width: 52px; height: 52px; background: var(--danger); border-radius: 50%; font-size: 1.5rem; font-weight: 900; }
+[data-panel="inventory"] .toolbar { flex-wrap: wrap; }
+[data-panel="inventory"] .toolbar .search-field { flex-basis: 220px; }
+.toolbar #openBulk { flex: 0 0 auto; margin-left: auto; white-space: nowrap; }
+.bulk-dialog fieldset { min-width: 0; margin: 0 0 16px; padding: 0; border: 0; }
+.bulk-dialog legend, .bulk-dialog .bulk-quantity span { padding: 0; margin-bottom: 8px; color: white; font-size: .78rem; font-weight: 800; letter-spacing: 0; text-transform: none; }
+.bulk-dialog .bulk-quantity { display: block; margin-bottom: 16px; }
+.bulk-dialog .bulk-quantity input { max-width: 130px; color: white; }
+.bulk-categories { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px 14px; }
+.bulk-category { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+.bulk-category input { flex: 0 0 auto; margin: 0; }
+.bulk-dialog .bulk-category span { margin: 0; color: #c4cdeb; font-size: .82rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.bulk-dialog li + li { margin-top: 5px; }
+.bulk-dialog li strong, .bulk-dialog .bulk-summary { color: white; }
+.bulk-dialog .bulk-summary { font-weight: 800; }
+.bulk-actions { display: flex; justify-content: flex-end; gap: 10px; }
 .skill-dialog { width: min(620px, calc(100% - 28px)); max-height: min(760px, calc(100vh - 28px)); color: white; background: linear-gradient(145deg,#101d70,#080f45); border: 1px solid rgba(85,211,255,.45); border-radius: 18px; box-shadow: 0 35px 100px #000a; padding: 0; }
 .skill-dialog::backdrop { background: rgba(0,3,28,.82); backdrop-filter: blur(8px); }
 .skill-dialog-content { padding: 26px; }
@@ -261,6 +276,9 @@ input[type="checkbox"] { accent-color: var(--cyan); width: 17px; height: 17px; }
   .request-row select { grid-column: 2; }
   .toolbar { align-items: stretch; flex-direction: column; }
   .toolbar label { width: 100%; }
+  [data-panel="inventory"] .toolbar { flex-wrap: nowrap; }
+  [data-panel="inventory"] .toolbar .search-field { flex-basis: auto; }
+  .toolbar #openBulk { width: 100%; }
   .compendium-actions { width: 100%; margin-left: 0; }
   .compendium-actions .button { flex: 1; white-space: normal; }
   .export-bar { position: absolute; flex-wrap: wrap; padding: 13px 14px; }

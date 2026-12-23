@@ -1,6 +1,7 @@
 import {
   ITEM_BAG_ARRAY_BASE,
   ITEM_CATEGORIES,
+  ITEM_QUANTITY_MAX,
   RECENT_ITEMS_COUNT,
   RECENT_ITEMS_OFFSET,
 } from "./constants.js";
@@ -56,4 +57,47 @@ export function setItemQuantity(save, itemId, quantity) {
   save.setWord(location.arrayIndex, newWord >>> 0);
   if (quantity > oldQuantity && quantity > 0) markItemRecent(save, itemId);
   return { oldQuantity, newQuantity: quantity, location };
+}
+
+// Categories offered for bulk edits. Key items are left out because they
+// control story progress; costumes start unselected because some are DLC.
+export function getBulkCategories() {
+  return Object.entries(ITEM_CATEGORIES)
+    .filter(([, category]) => !category.keyItems)
+    .map(([id, category]) => {
+      const max = category.bulkMax ?? ITEM_QUANTITY_MAX;
+      return { id: Number(id), name: category.name, max, selected: max > 1 };
+    });
+}
+
+// Lists the changes needed to own at least `quantity` of every used item in
+// the chosen categories. Larger existing quantities are never lowered.
+export function planBulkQuantities(save, items, categoryIds, quantity) {
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > ITEM_QUANTITY_MAX) {
+    throw new Error(`Choose a quantity between 1 and ${ITEM_QUANTITY_MAX}.`);
+  }
+  const maximums = new Map(getBulkCategories()
+    .filter((category) => categoryIds.includes(category.id))
+    .map((category) => [category.id, category.max]));
+  return items
+    .filter((item) => !item.unused && maximums.has(item.category))
+    .map((item) => ({
+      item,
+      before: getItemQuantity(save, item.id),
+      after: Math.min(quantity, maximums.get(item.category)),
+    }))
+    .filter(({ before, after }) => before < after);
+}
+
+// Written as one batch, since each missing record otherwise rebuilds the save.
+// The recent-item list is left alone; it only tracks the last 30 pickups.
+export function applyBulkQuantities(save, changes) {
+  const words = new Map();
+  for (const { item, after } of changes) {
+    const { arrayIndex, byteLane } = locateItem(save, item.id);
+    const shift = byteLane * 8;
+    const word = words.get(arrayIndex) ?? save.getWord(arrayIndex);
+    words.set(arrayIndex, ((word & ~(0xff << shift)) | (after << shift)) >>> 0);
+  }
+  save.setWords([...words]);
 }

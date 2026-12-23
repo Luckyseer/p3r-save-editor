@@ -258,6 +258,21 @@ input[type="checkbox"] { accent-color: var(--red); width: 17px; height: 17px; }
 .download-dialog li + li { margin-top: 8px; }
 .download-dialog code { background: var(--black); color: white; padding: 1px 5px; overflow-wrap: anywhere; }
 .dialog-icon { float: right; display: grid; place-items: center; width: 56px; height: 56px; background: var(--red); color: white; clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%); font-size: 1.5rem; font-weight: 900; }
+[data-panel="inventory"] .toolbar { flex-wrap: wrap; }
+[data-panel="inventory"] .toolbar .search-field { flex-basis: 220px; }
+.toolbar #openBulk { flex: 0 0 auto; margin-left: auto; white-space: nowrap; }
+.bulk-dialog fieldset { min-width: 0; margin: 0 0 16px; padding: 0; border: 0; }
+.bulk-dialog legend, .bulk-dialog .bulk-quantity span { padding: 0; margin-bottom: 8px; color: var(--black); font-size: .78rem; font-weight: 800; letter-spacing: 0; text-transform: none; }
+.bulk-dialog .bulk-quantity { display: block; margin-bottom: 16px; }
+.bulk-dialog .bulk-quantity input { max-width: 130px; color: white; }
+.bulk-categories { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px 14px; }
+.bulk-category { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+.bulk-category input { flex: 0 0 auto; margin: 0; }
+.bulk-dialog .bulk-category span { margin: 0; color: #3b3333; font-size: .82rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.bulk-dialog li + li { margin-top: 5px; }
+.bulk-dialog li strong, .bulk-dialog .bulk-summary { color: var(--black); }
+.bulk-dialog .bulk-summary { font-weight: 800; }
+.bulk-actions { display: flex; justify-content: flex-end; gap: 10px; }
 .skill-dialog { width: min(620px, calc(100% - 28px)); max-height: min(760px, calc(100vh - 28px)); color: white; background: var(--coal); border: 2px solid white; box-shadow: 14px 14px 0 var(--red); padding: 0; }
 .skill-dialog::backdrop { background: rgba(0,0,0,.85); }
 .skill-dialog-content { padding: 26px; }
@@ -308,6 +323,9 @@ input[type="checkbox"] { accent-color: var(--red); width: 17px; height: 17px; }
   .skill-choices { grid-template-columns: 1fr; }
   .toolbar { align-items: stretch; flex-direction: column; }
   .toolbar label { width: 100%; }
+  [data-panel="inventory"] .toolbar { flex-wrap: nowrap; }
+  [data-panel="inventory"] .toolbar .search-field { flex-basis: auto; }
+  .toolbar #openBulk { width: 100%; }
   .compendium-actions { width: 100%; margin-left: 0; }
   .compendium-actions .button { flex: 1; white-space: normal; }
   .export-bar { position: absolute; flex-wrap: wrap; padding: 13px 14px; }

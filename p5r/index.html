@@ -13,7 +13,7 @@
       content="A private Persona 5 Royal save editor for Steam and decrypted PS4 saves."
     />
     <title>P5R Editor · Persona Save Lab</title>
-    <link rel="stylesheet" href="./styles.css?v=p5r-3" />
+    <link rel="stylesheet" href="./styles.css?v=p5r-4" />
     <script type="module" src="./js/app.js"></script>
   </head>
   <body>
@@ -135,6 +135,7 @@
               <label><span>Category</span><select id="itemCategory"><option value="all">All categories</option></select></label>
               <label class="check-field"><input id="ownedOnly" type="checkbox" /><span>Owned only</span></label>
               <label class="check-field"><input id="showUnused" type="checkbox" /><span>Show unused IDs</span></label>
+              <button id="openBulk" class="button button-secondary" type="button">Add items in bulk</button>
             </div>
             <div class="table-panel panel">
               <div class="data-table inventory-table" role="table" aria-label="Inventory items">
@@ -228,6 +229,24 @@
         </ol>
         <p>Keep your original <code>DATA.DAT</code> backed up somewhere safe, outside the game's save folder.</p>
         <button class="button button-primary" value="close">Got it</button>
+      </form>
+    </dialog>
+
+    <dialog id="bulkDialog" class="safety-dialog bulk-dialog" aria-labelledby="bulkTitle">
+      <form method="dialog">
+        <p class="eyebrow">Inventory</p>
+        <h2 id="bulkTitle">Add items in bulk</h2>
+        <p>Gives you at least the chosen quantity of every item in the ticked categories.</p>
+        <label class="bulk-quantity"><span>Quantity of each item</span><input id="bulkQuantity" type="number" min="1" max="99" step="1" value="99" required /></label>
+        <fieldset><legend>Categories</legend><div id="bulkCategories" class="bulk-categories"></div></fieldset>
+        <ul>
+          <li><strong>Key items are not included.</strong> They control story progress, and adding them early can break a save.</li>
+          <li><strong>Unused IDs are not included.</strong> They have no working item behind them.</li>
+          <li>Items you already have more of are left as they are.</li>
+          <li>Outfits are limited to one of each. Some are DLC, so only tick them if you own it.</li>
+        </ul>
+        <p id="bulkSummary" class="bulk-summary" role="status"></p>
+        <div class="bulk-actions"><button id="cancelBulk" class="button button-quiet" type="button">Cancel</button><button id="applyBulk" class="button button-primary" value="apply">Add items</button></div>
       </form>
     </dialog>
 

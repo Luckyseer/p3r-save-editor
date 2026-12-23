@@ -54,6 +54,7 @@ and test them before editing more.
 ## Available P3R editing
 
 - Inventory quantities, with item search and category filters
+- Bulk item adding with a chosen quantity, excluding Event Items and unused IDs
 - Protagonist first and last name
 - Yen, play time, and difficulty
 - Current combat formation, including post-departure Shinjiro selection
@@ -135,6 +136,7 @@ the same way as native Steam saves.
 - Money and play time (the load-menu preview is updated to match)
 - Inventory quantities for weapons, armor, accessories, items, materials,
   skill cards, and outfits, with search and category filters
+- Bulk item adding with a chosen quantity, excluding key items and unused IDs
 - Party HP, SP, level, and experience. Joker's level and EXP are his own;
   a teammate's level and EXP belong to their Persona.
 - Teammates' Persona skills
