@@ -15,10 +15,14 @@ import {
   SNAPSHOT_BLOCK_DELTA,
   STEAM_BLOCK_END,
   STEAM_BLOCK_START,
+  WORLD_CONFIDANT_ID,
 } from "./constants.js";
 import { isContainer, readContainer, writeContainer } from "./container.js";
 
-const KNOWN_CONFIDANT_IDS = new Set(CONFIDANTS.flatMap((confidant) => confidant.ids));
+const KNOWN_CONFIDANT_IDS = new Set([
+  WORLD_CONFIDANT_ID,
+  ...CONFIDANTS.flatMap((confidant) => confidant.ids),
+]);
 
 function dataView(bytes) {
   return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);

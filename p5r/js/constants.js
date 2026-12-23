@@ -120,7 +120,10 @@ export const COMPENDIUM_SLOT_COUNT = 463;
 export const COMPENDIUM_PRESERVED_FLAGS = 0x0800;
 
 // 23 Confidant slots of 16 bytes: Confidant ID at +6, rank at +8, and
-// progress at +10. Unmet Confidants have no slot.
+// progress at +10. Unmet Confidants have no slot. Romanceable Confidants switch
+// to a second ID when the player stays friends with them, and Kasumi's record
+// has another pair as Sumire.
+// IDs: https://amicitia.miraheze.org/wiki/Persona_5_Royal/Confidants
 export const CONFIDANT_BASE = 0x136a0;
 export const CONFIDANT_STRIDE = 16;
 export const CONFIDANT_SLOT_COUNT = 23;
@@ -128,28 +131,30 @@ export const CONFIDANT_FIELDS = Object.freeze({ id: 6, rank: 8 });
 export const CONFIDANTS = Object.freeze([
   { ids: [1], arcana: "Fool", name: "Igor" },
   { ids: [2], arcana: "Magician", name: "Morgana" },
-  { ids: [3], arcana: "Priestess", name: "Makoto Niijima" },
-  { ids: [4], arcana: "Empress", name: "Haru Okumura" },
+  { ids: [3, 23], arcana: "Priestess", name: "Makoto Niijima" },
+  { ids: [4, 24], arcana: "Empress", name: "Haru Okumura" },
   { ids: [5], arcana: "Emperor", name: "Yusuke Kitagawa" },
   { ids: [6], arcana: "Hierophant", name: "Sojiro Sakura" },
-  { ids: [7], arcana: "Lovers", name: "Ann Takamaki" },
+  { ids: [7, 25], arcana: "Lovers", name: "Ann Takamaki" },
   { ids: [8], arcana: "Chariot", name: "Ryuji Sakamoto" },
   { ids: [9], arcana: "Justice", name: "Goro Akechi" },
-  { ids: [10], arcana: "Hermit", name: "Futaba Sakura" },
-  { ids: [11], arcana: "Fortune", name: "Chihaya Mifune" },
+  { ids: [10, 26], arcana: "Hermit", name: "Futaba Sakura" },
+  { ids: [11, 27], arcana: "Fortune", name: "Chihaya Mifune" },
   { ids: [12], arcana: "Strength", name: "Caroline & Justine" },
   { ids: [13], arcana: "Hanged Man", name: "Munehisa Iwai" },
-  { ids: [14], arcana: "Death", name: "Tae Takemi" },
-  { ids: [15], arcana: "Temperance", name: "Sadayo Kawakami" },
-  { ids: [16], arcana: "Devil", name: "Ichiko Ohya" },
+  { ids: [14, 28], arcana: "Death", name: "Tae Takemi" },
+  { ids: [15, 29], arcana: "Temperance", name: "Sadayo Kawakami" },
+  { ids: [16, 30], arcana: "Devil", name: "Ichiko Ohya" },
   { ids: [17], arcana: "Tower", name: "Shinya Oda" },
-  { ids: [18], arcana: "Star", name: "Hifumi Togo" },
+  { ids: [18, 31], arcana: "Star", name: "Hifumi Togo" },
   { ids: [19], arcana: "Moon", name: "Yuuki Mishima" },
   { ids: [20], arcana: "Sun", name: "Toranosuke Yoshida" },
-  { ids: [21], arcana: "Judgement", name: "Sae Niijima" },
-  { ids: [33, 36], arcana: "Faith", name: "Kasumi Yoshizawa" },
+  { ids: [21, 32], arcana: "Judgement", name: "Sae Niijima" },
+  { ids: [33, 34, 36, 37], arcana: "Faith", name: "Kasumi Yoshizawa" },
   { ids: [35], arcana: "Councillor", name: "Takuto Maruki" },
 ]);
+// The World has an ID but no rank to edit, so it is accepted without being listed.
+export const WORLD_CONFIDANT_ID = 22;
 export const CONFIDANT_MAX_RANK = 10;
 
 // Social stat point totals, stored as u16 values in this order. Thresholds are
